@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost & Found Sekolah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f8fafc; 
+        }
+        
+        .avatar-option { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            cursor: pointer; 
+            border: 3px solid transparent; 
+        }
+        
+        .avatar-option.selected { 
+            border-color: #2563eb; 
+            transform: scale(1.05) translateY(-4px); 
+            background-color: #eff6ff;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+        }
+
+        .page { display: none; }
+        .page.active { 
+            display: block; 
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom scrollbar for desktop */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen antialiased">
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+        <div class="bg-white p-8 rounded-3xl flex flex-col items-center shadow-2xl">
+            <div class="relative w-12 h-12">
+                <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-blue-600 border-t-transparent animate-spin"></div>
+            </div>
+            <p class="mt-4 font-semibold text-slate-700">Memproses data...</p>
+        </div>
+    </div>
+
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-2xl relative overflow-hidden flex flex-col">
+        
+        <!-- HALAMAN 1: IDENTITAS & AVATAR -->
+        <section id="page-identitas" class="page active p-8">
+            <header class="text-center mb-10 mt-4">
+                <div class="inline-block p-3 bg-blue-50 rounded-2xl mb-4">
+                    <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Lost & Found</h1>
+                <p class="text-slate-500 text-sm font-medium mt-1">Sistem Informasi Barang Temuan</p>
+            </header>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nama Lengkap</label>
+                    <input type="text" id="input-nama" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all" placeholder="Masukkan namamu">
+                </div>
+                
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Kelas</label>
+                        <input type="text" id="input-kelas" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all" placeholder="XII IPA 1">
+                    </div>
+                    <div class="w-28">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">No. Absen</label>
+                        <input type="number" id="input-presensi" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all" placeholder="00">
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 text-center">Pilih Karakter Kamu</label>
+                    <div class="grid grid-cols-3 gap-4" id="avatar-container">
+                        <div onclick="selectAvatar(1)" class="avatar-option p-4 rounded-2xl bg-orange-50 flex flex-col items-center justify-center text-4xl" data-id="1"><span>🦊</span></div>
+                        <div onclick="selectAvatar(2)" class="avatar-option p-4 rounded-2xl bg-sky-50 flex flex-col items-center justify-center text-4xl" data-id="2"><span>🦖</span></div>
+                        <div onclick="selectAvatar(3)" class="avatar-option p-4 rounded-2xl bg-pink-50 flex flex-col items-center justify-center text-4xl" data-id="3"><span>🦄</span></div>
+                        <div onclick="selectAvatar(4)" class="avatar-option p-4 rounded-2xl bg-yellow-50 flex flex-col items-center justify-center text-4xl" data-id="4"><span>🐝</span></div>
+                        <div onclick="selectAvatar(5)" class="avatar-option p-4 rounded-2xl bg-indigo-50 flex flex-col items-center justify-center text-4xl" data-id="5"><span>🐼</span></div>
+                        <div onclick="selectAvatar(6)" class="avatar-option p-4 rounded-2xl bg-emerald-50 flex flex-col items-center justify-center text-4xl" data-id="6"><span>🐸</span></div>
+                    </div>
+                </div>
+
+                <button onclick="goToMenu()" class="w-full bg-blue-600 text-white font-bold py-5 rounded-2xl mt-6 shadow-xl shadow-blue-200 hover:bg-blue-700 active:scale-[0.98] transition-all">MULAI APLIKASI</button>
+            </div>
+        </section>
+
+        <!-- HALAMAN 2: MENU UTAMA -->
+        <section id="page-menu" class="page p-8">
+            <div class="flex items-center gap-4 bg-slate-50 p-5 rounded-3xl mb-10 border border-slate-100">
+                <div id="display-avatar" class="text-4xl w-16 h-16 flex items-center justify-center bg-white shadow-sm rounded-2xl border border-slate-100"></div>
+                <div>
+                    <h2 id="display-nama" class="font-bold text-xl text-slate-800 leading-tight"></h2>
+                    <p id="display-info" class="text-sm font-medium text-slate-400"></p>
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold mb-6 text-slate-800">Layanan Sekolah</h3>
+            
+            <div class="grid grid-cols-1 gap-5">
+                <button onclick="goToPage('page-lost')" class="group relative flex items-center p-6 bg-rose-50 border-2 border-rose-100 rounded-3xl hover:bg-rose-100 transition-all text-left overflow-hidden">
+                    <div class="text-5xl mr-5 group-hover:scale-110 transition-transform">🔍</div>
+                    <div class="z-10">
+                        <div class="font-bold text-rose-700 text-lg">Cari Barang</div>
+                        <div class="text-sm text-rose-600/80">Lihat semua barang yang ditemukan</div>
+                    </div>
+                    <div class="absolute right-[-10px] bottom-[-10px] text-rose-200/50 text-8xl opacity-30 select-none">LOST</div>
+                </button>
+
+                <button onclick="goToPage('page-found')" class="group relative flex items-center p-6 bg-emerald-50 border-2 border-emerald-100 rounded-3xl hover:bg-emerald-100 transition-all text-left overflow-hidden">
+                    <div class="text-5xl mr-5 group-hover:scale-110 transition-transform">📦</div>
+                    <div class="z-10">
+                        <div class="font-bold text-emerald-700 text-lg">Lapor Temuan</div>
+                        <div class="text-sm text-emerald-600/80">Input barang yang kamu temukan</div>
+                    </div>
+                    <div class="absolute right-[-10px] bottom-[-10px] text-emerald-200/50 text-8xl opacity-30 select-none">FOUND</div>
+                </button>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button onclick="goToPage('page-identitas')" class="text-slate-400 text-xs font-bold tracking-widest uppercase hover:text-blue-500 transition-colors">Edit Profil Siswa</button>
+            </div>
+        </section>
+
+        <!-- HALAMAN 3: LOST (LIST) -->
+        <section id="page-lost" class="page p-6">
+            <div class="flex items-center justify-between mb-8 sticky top-0 bg-white z-10 py-2">
+                <div class="flex items-center">
+                    <button onclick="goToPage('page-menu')" class="w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl mr-4 hover:bg-slate-200">
+                        <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">Eksplorasi</h2>
+                </div>
+                <button onclick="loadLostData()" class="text-blue-600 font-bold text-sm">Refresh</button>
+            </div>
+            
+            <div id="lost-list" class="space-y-6 pb-10">
+                <!-- Data rendered here -->
+            </div>
+        </section>
+
+        <!-- HALAMAN 4: FOUND (INPUT) -->
+        <section id="page-found" class="page p-6">
+            <div class="flex items-center mb-8">
+                <button onclick="goToPage('page-menu')" class="w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl mr-4 hover:bg-slate-200">
+                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">Buat Laporan</h2>
+            </div>
+
+            <form id="foundForm" class="space-y-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Foto Bukti Barang</label>
+                    <div class="relative">
+                        <input type="file" accept="image/*" id="input-foto" class="hidden" required>
+                        <label for="input-foto" class="flex flex-col items-center justify-center w-full h-48 bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl cursor-pointer hover:bg-slate-100 hover:border-blue-400 transition-all overflow-hidden relative group">
+                            <div id="preview-placeholder" class="flex flex-col items-center transition-opacity">
+                                <span class="text-4xl mb-2">📸</span>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Tap untuk foto/upload</span>
+                            </div>
+                            <img id="img-preview" src="" class="absolute inset-0 w-full h-full object-cover hidden group-hover:opacity-90">
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Deskripsi Singkat</label>
+                    <textarea id="input-keterangan" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl h-28 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all resize-none" placeholder="Contoh: Kunci motor ada gantungan boneka beruang cokelat..." required></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Lokasi Penemuan</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl">📍</span>
+                        <input type="text" id="input-lokasi" class="w-full p-4 pl-12 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all" placeholder="Misal: Lapangan Basket" required>
+                    </div>
+                </div>
+
+                <div class="bg-blue-600 rounded-3xl p-6 text-white shadow-xl shadow-blue-100">
+                    <div class="flex items-center gap-3 mb-1">
+                        <svg class="w-4 h-4 opacity-80" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
+                        <span class="text-[10px] font-bold uppercase tracking-widest opacity-80">Catatan Waktu</span>
+                    </div>
+                    <p class="text-sm font-semibold" id="info-waktu">--:--</p>
+                </div>
+
+                <button type="submit" class="w-full bg-slate-900 text-white font-bold py-5 rounded-3xl shadow-xl hover:bg-black active:scale-[0.98] transition-all">POSTING SEKARANG</button>
+            </form>
+        </section>
+
+    </div>
+
+    <script>
+        // Memperbaiki SCRIPT_URL dengan tanda kutip
+        const SCRIPT_URL = "https://script.google.com/a/macros/sma.belajar.id/s/AKfycby1aWTc8vgTynfNNTxcNGBRh_tcYzosswsA81ni4w5W16fsMhh3HAXRD4UeaZUOBRTj/exec"; 
+
+        let userProfile = { nama: "", kelas: "", presensi: "", avatar: "" };
+        let selectedAvatarId = null;
+        let base64Image = "";
+
+        function goToPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0,0);
+            
+            if(pageId === 'page-found') updateTime();
+            if(pageId === 'page-lost') loadLostData();
+        }
+
+        function selectAvatar(id) {
+            selectedAvatarId = id;
+            document.querySelectorAll('.avatar-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if(opt.getAttribute('data-id') == id) opt.classList.add('selected');
+            });
+        }
+
+        function goToMenu() {
+            const nama = document.getElementById('input-nama').value.trim();
+            const kelas = document.getElementById('input-kelas').value.trim();
+            const presensi = document.getElementById('input-presensi').value.trim();
+
+            if(!nama || !kelas || !presensi || !selectedAvatarId) {
+                return showToast("Mohon isi identitas dan pilih avatar!");
+            }
+
+            userProfile = {
+                nama, kelas, presensi,
+                avatar: document.querySelector(`.avatar-option[data-id="${selectedAvatarId}"] span`).innerText
+            };
+
+            document.getElementById('display-nama').innerText = userProfile.nama;
+            document.getElementById('display-info').innerText = `${userProfile.kelas} • No. ${userProfile.presensi}`;
+            document.getElementById('display-avatar').innerText = userProfile.avatar;
+
+            goToPage('page-menu');
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const format = now.toLocaleString('id-ID', { 
+                weekday: 'long', 
+                day: 'numeric', 
+                month: 'long', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            document.getElementById('info-waktu').innerText = format;
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full text-sm font-bold shadow-2xl z-[100] animate-bounce";
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        document.getElementById('input-foto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                base64Image = event.target.result;
+                const img = document.getElementById('img-preview');
+                img.src = base64Image;
+                img.classList.remove('hidden');
+                document.getElementById('preview-placeholder').classList.add('opacity-0');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('foundForm').onsubmit = async (e) => {
+            e.preventDefault();
+            if(!base64Image) return showToast("Sertakan foto barang!");
+
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+
+            const payload = {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    nama: userProfile.nama,
+                    kelas: userProfile.kelas,
+                    presensi: userProfile.presensi,
+                    avatar: userProfile.avatar,
+                    keterangan: document.getElementById('input-keterangan').value,
+                    lokasi: document.getElementById('input-lokasi').value,
+                    waktu: new Date().toLocaleString('id-ID'),
+                    foto: base64Image
+                })
+            };
+
+            try {
+                await fetch(SCRIPT_URL, payload);
+                showToast("Berhasil terkirim!");
+                
+                // Reset form
+                document.getElementById('foundForm').reset();
+                document.getElementById('img-preview').classList.add('hidden');
+                document.getElementById('preview-placeholder').classList.remove('opacity-0');
+                base64Image = "";
+                
+                setTimeout(() => goToPage('page-menu'), 1000);
+            } catch (err) {
+                showToast("Terjadi kesalahan.");
+            } finally {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }
+        };
+
+        async function loadLostData() {
+            const listContainer = document.getElementById('lost-list');
+            listContainer.innerHTML = `
+                <div class="flex flex-col items-center py-20 text-slate-300">
+                    <div class="animate-spin rounded-full h-8 w-8 border-2 border-slate-200 border-t-blue-500 mb-4"></div>
+                    <p class="text-xs font-bold uppercase tracking-widest">Sinkronisasi Data...</p>
+                </div>`;
+            
+            try {
+                const res = await fetch(SCRIPT_URL + "?action=read");
+                const data = await res.json();
+                
+                if(!data || data.length === 0) {
+                    listContainer.innerHTML = `
+                    <div class="text-center py-20">
+                        <div class="text-6xl mb-4">🍃</div>
+                        <p class="text-slate-400 font-medium">Belum ada laporan temuan saat ini.</p>
+                    </div>`;
+                    return;
+                }
+
+                listContainer.innerHTML = data.reverse().map(item => `
+                    <div class="bg-white border border-slate-100 rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="relative">
+                            <img src="${item.foto}" class="w-full h-64 object-cover" loading="lazy">
+                            <div class="absolute bottom-4 right-4 bg-white/90 backdrop-blur px-3 py-1.5 rounded-full shadow-sm">
+                                <span class="text-[10px] font-bold text-slate-800 uppercase tracking-tight flex items-center gap-1">
+                                    📍 ${item.lokasi}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <h4 class="font-bold text-lg text-slate-800 leading-tight">${item.keterangan}</h4>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-50">
+                                <div class="flex items-center gap-3">
+                                    <div class="text-2xl w-10 h-10 flex items-center justify-center bg-slate-50 rounded-full">${item.avatar || '👤'}</div>
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">Penemu</p>
+                                        <p class="text-sm font-bold text-slate-700">${item.nama}</p>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] font-bold text-slate-300">${item.waktu ? item.waktu.split(',')[0] : '-'}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                listContainer.innerHTML = `
+                <div class="p-6 bg-rose-50 rounded-3xl text-center">
+                    <p class="text-rose-600 text-sm font-bold">Koneksi Gagal</p>
+                    <button onclick="loadLostData()" class="mt-2 text-xs text-rose-400 underline uppercase tracking-widest">Coba Lagi</button>
+                </div>`;
+            }
+        }
+    </script>
+</body>
+</html>
